@@ -1,0 +1,787 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathematical Atelier — 数式芸術工房</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#faf3f8;
+color:#65465e;
+font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
+}
+header{
+text-align:center;
+padding:40px 12px;
+background:linear-gradient(135deg,#f8dce9,#e7def8);
+border-bottom:1px solid #d9b9d0;
+}
+h1{font-size:27px;font-weight:normal;letter-spacing:2px}
+h2{font-size:19px;font-weight:normal}
+header p{font-size:12px;letter-spacing:3px}
+main{max-width:1000px;margin:auto;padding:15px}
+section{
+background:#fff;
+border:1px solid #e6d3e0;
+border-radius:15px;
+padding:18px;
+margin-bottom:15px;
+}
+label{display:block;font-size:13px;margin:13px 0 6px}
+input,select,textarea,button{
+font:inherit;
+font-size:16px;
+border:1px solid #dbc3d5;
+border-radius:8px;
+padding:10px;
+}
+input,select,textarea{
+width:100%;
+background:#fffafd;
+color:#65465e;
+}
+input[type=color]{height:44px;padding:4px}
+input[type=checkbox]{width:auto}
+input[type=range]{padding:0}
+button{
+background:#efd9e9;
+color:#65465e;
+cursor:pointer;
+margin:4px 0;
+}
+button:active{background:#d9b8d2}
+.primary{background:#ad759c;color:white;width:100%}
+.grid{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:12px;
+}
+canvas{
+width:100%;
+height:auto;
+display:block;
+border:1px solid #e2cddd;
+border-radius:8px;
+background-image:conic-gradient(#eee 25%,white 0 50%,#eee 0 75%,white 0);
+background-size:20px 20px;
+}
+pre{
+background:#261e2b;
+color:#f6b9df;
+padding:15px;
+overflow:auto;
+font-family:monospace;
+font-size:11px;
+line-height:1.2;
+white-space:pre;
+border-radius:8px;
+}
+.buttons{display:flex;flex-wrap:wrap;gap:6px}
+small{color:#92788b}
+footer{text-align:center;padding:30px;font-size:12px}
+#status{font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+<p>ART · MATHEMATICS · POETRY</p>
+<h1>Mathematical Atelier</h1>
+<p>数 式 芸 術 工 房</p>
+<div>♡ ── ∞ ── ♡</div>
+</header>
+
+<main>
+
+<section>
+<h2>Ⅰ. 作品を生成する</h2>
+
+<label>模様・形状</label>
+<select id="shape"></select>
+
+<label>生成方式</label>
+<select id="mode">
+<option value="math">数式曲線</option>
+<option value="formula">数式文字アート</option>
+<option value="code">ソースコードアート</option>
+<option value="ascii">ASCIIアート</option>
+<option value="binary">二進数アート</option>
+<option value="unicode">Unicodeアート</option>
+<option value="message">メッセージアート</option>
+<option value="hex">16進数アート</option>
+<option value="morse">モールス信号アート</option>
+<option value="particle">パーティクルアート</option>
+</select>
+
+<label>メッセージ・自由文字</label>
+<textarea id="message" rows="3">I love you.</textarea>
+
+<label>自由形状用の文字・記号</label>
+<input id="custom" value="♡">
+
+<label>画像から形状を取り込む</label>
+<input type="file" id="upload" accept="image/*">
+
+<label>画像サイズ</label>
+<select id="size">
+<option value="1080,1080">正方形 1080 × 1080</option>
+<option value="1500,500">Twitter / X ヘッダー 1500 × 500</option>
+<option value="400,400">アイコン 400 × 400</option>
+<option value="1920,1080">横長 1920 × 1080</option>
+<option value="1080,1920">スマホ壁紙 1080 × 1920</option>
+<option value="1080,1350">縦長投稿 1080 × 1350</option>
+<option value="3000,1000">高解像度ヘッダー 3000 × 1000</option>
+<option value="custom">自由サイズ</option>
+</select>
+
+<div class="grid">
+<div>
+<label>横幅 px</label>
+<input id="width" type="number" value="1080" min="100" max="4096">
+</div>
+<div>
+<label>高さ px</label>
+<input id="height" type="number" value="1080" min="100" max="4096">
+</div>
+</div>
+
+<div class="grid">
+<div>
+<label>文字・線の色</label>
+<input type="color" id="fg" value="#d77ca9">
+</div>
+<div>
+<label>背景色</label>
+<input type="color" id="bg" value="#fff0f6">
+</div>
+</div>
+
+<label>配色効果</label>
+<select id="effect">
+<option value="normal">単色</option>
+<option value="gradient">グラデーション</option>
+<option value="rainbow">虹色</option>
+<option value="neon">ネオン発光</option>
+</select>
+
+<label><input type="checkbox" id="transparent"> 背景透過</label>
+<label><input type="checkbox" id="repeat"> 模様を繰り返す</label>
+<label><input type="checkbox" id="caption"> メッセージを添える</label>
+<label><input type="checkbox" id="guide"> ヘッダー用配置ガイド</label>
+
+<label>配置</label>
+<select id="position">
+<option value="center">中央</option>
+<option value="left">左寄せ</option>
+<option value="right">右寄せ</option>
+</select>
+
+<label>文字の密度</label>
+<input id="density" type="range" min="20" max="120" value="65">
+
+<label>模様の重なり</label>
+<input id="layers" type="range" min="1" max="30" value="8">
+
+<label>拡大率</label>
+<input id="scale" type="range" min="20" max="100" value="80">
+
+<label>回転角度</label>
+<input id="rotation" type="range" min="0" max="360" value="0">
+
+<label>線の太さ</label>
+<input id="stroke" type="range" min="1" max="10" value="2">
+
+<label>花びら・曲線の係数</label>
+<input id="petals" type="range" min="2" max="20" value="5">
+
+<button class="primary" onclick="generate()">✧ 作品を生成する</button>
+<button onclick="randomize()">ランダム生成</button>
+
+</section>
+
+<section>
+<h2>Ⅱ. 作品プレビュー</h2>
+<canvas id="canvas"></canvas>
+<p id="dimensions"></p>
+<small>配置ガイドは保存画像には含まれません。</small>
+<div class="buttons">
+<button onclick="saveImage('png')">PNG保存</button>
+<button onclick="saveImage('jpeg')">JPEG保存</button>
+<button onclick="saveSVG()">SVG保存</button>
+<button onclick="shareImage()">画像を共有</button>
+<button onclick="favorite()">♡ お気に入り</button>
+</div>
+</section>
+
+<section>
+<h2>Ⅲ. テキストアート</h2>
+<pre id="output"></pre>
+<div class="buttons">
+<button onclick="copyText(art)">テキストをコピー</button>
+<button onclick="download(art,'art.txt','text/plain')">TXT保存</button>
+<button onclick="shareX()">Xで共有</button>
+</div>
+</section>
+
+<section>
+<h2>Ⅳ. 数式・ソースコード</h2>
+<pre id="equation"></pre>
+<div class="buttons">
+<button onclick="copyText($('equation').textContent)">数式をコピー</button>
+<button onclick="download($('equation').textContent,'formula.txt','text/plain')">数式保存</button>
+<button onclick="exportCode()">JavaScript保存</button>
+<button onclick="exportHTML()">HTML保存</button>
+</div>
+</section>
+
+<section>
+<h2>Ⅴ. お気に入り作品</h2>
+<div id="favorites"></div>
+<button onclick="clearFavorites()">履歴を削除</button>
+</section>
+
+<p id="status" role="status"></p>
+
+</main>
+<footer>Mathematical Atelier ♡ ∞</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const canvas=$('canvas');
+const ctx=canvas.getContext('2d');
+const TAU=Math.PI*2;
+
+let art='';
+let uploaded=null;
+let currentMask=null;
+let paths=[];
+let marks=[];
+
+const shapes={
+heart:'ハート',
+flower:'花',
+sakura:'桜',
+rose:'薔薇曲線',
+butterfly:'蝶',
+star:'星',
+moon:'三日月',
+diamond:'ダイヤ',
+circle:'円',
+ring:'リング',
+infinity:'無限',
+spiral:'螺旋',
+mandala:'曼荼羅',
+snow:'雪の結晶',
+clover:'クローバー',
+ribbon:'リボン',
+crown:'王冠',
+cat:'猫',
+rabbit:'うさぎ',
+wing:'翼',
+cross:'十字架',
+ankh:'アンク',
+skull:'髑髏',
+planet:'惑星',
+saturn:'土星',
+sun:'太陽',
+cloud:'雲',
+music:'音符',
+castle:'城',
+letter:'手紙',
+lace:'レース',
+yin:'陰陽',
+chess:'チェス',
+gem:'宝石',
+custom:'自由文字・記号',
+image:'画像の輪郭'
+};
+
+const symbols={
+ribbon:'🎀',crown:'♛',cat:'🐈',
+rabbit:'🐇',wing:'🪽',cross:'✝',
+ankh:'☥',skull:'☠',planet:'◎',
+saturn:'🪐',sun:'☀',cloud:'☁',
+music:'♫',castle:'♜',letter:'✉',
+yin:'☯',chess:'♞',gem:'♦',snow:'❄'
+};
+
+for(const [key,name] of Object.entries(shapes)){
+$('shape').add(new Option(name,key));
+}
+
+function point(s,t){
+let r;
+const n=Number($('petals').value);
+
+switch(s){
+case 'heart':
+return [
+Math.pow(Math.sin(t),3),
+-(13*Math.cos(t)-5*Math.cos(2*t)
+-2*Math.cos(3*t)-Math.cos(4*t))/17
+];
+
+case 'flower':
+r=.65+.3*Math.cos(n*t);break;
+case 'sakura':
+r=.72+.22*Math.cos(5*t)-.07*Math.cos(10*t);break;
+case 'rose':
+r=Math.cos(n*t);break;
+case 'star':
+r=.7+.28*Math.cos(5*t);break;
+case 'diamond':
+r=1/(Math.abs(Math.cos(t))+Math.abs(Math.sin(t)));break;
+case 'clover':
+r=.65+.3*Math.cos(4*t);break;
+case 'mandala':
+r=.65+.2*Math.cos(n*t)+.1*Math.sin(2*n*t);break;
+case 'lace':
+r=.75+.12*Math.sin(18*t)+.08*Math.cos(36*t);break;
+case 'spiral':
+r=t/(TAU*4);break;
+case 'butterfly':
+r=(Math.exp(Math.sin(t))-2*Math.cos(4*t)
++Math.pow(Math.sin((2*t-Math.PI)/24),5))/4;
+break;
+case 'infinity':
+return [Math.cos(t),.6*Math.sin(2*t)];
+default:r=1;
+}
+return [r*Math.cos(t),r*Math.sin(t)];
+}
+
+function curve(s){
+const end=s==='spiral'?TAU*4:
+s==='butterfly'?TAU*12:TAU;
+
+return Array.from({length:1201},(_,i)=>
+point(s,end*i/1200));
+}
+
+function makeMask(s){
+const m=document.createElement('canvas');
+m.width=m.height=400;
+const c=m.getContext('2d');
+c.fillStyle='white';
+c.strokeStyle='white';
+
+if(s==='image' && uploaded){
+const ratio=Math.min(360/uploaded.width,360/uploaded.height);
+const w=uploaded.width*ratio,h=uploaded.height*ratio;
+c.drawImage(uploaded,(400-w)/2,(400-h)/2,w,h);
+const d=c.getImageData(0,0,400,400);
+for(let i=0;i<d.data.length;i+=4){
+const lum=(d.data[i]+d.data[i+1]+d.data[i+2])/3;
+d.data[i+3]=lum<210?d.data[i+3]:0;
+}
+c.putImageData(d,0,0);
+
+}else if(symbols[s]||s==='custom'){
+c.font='280px serif';
+c.textAlign='center';
+c.textBaseline='middle';
+c.fillText(s==='custom'?$('custom').value||'♡':symbols[s],200,200,360);
+
+}else if(s==='moon'){
+c.beginPath();
+c.arc(190,200,165,0,TAU);
+c.fill();
+c.globalCompositeOperation='destination-out';
+c.beginPath();
+c.arc(265,155,150,0,TAU);
+c.fill();
+
+}else if(s==='ring'){
+c.lineWidth=35;
+c.beginPath();
+c.arc(200,200,150,0,TAU);
+c.stroke();
+
+}else{
+const pts=curve(s);
+c.beginPath();
+pts.forEach(([x,y],i)=>{
+const X=200+x*170,Y=200+y*170;
+i?c.lineTo(X,Y):c.moveTo(X,Y);
+});
+if(['spiral','infinity','rose','butterfly'].includes(s)){
+c.lineWidth=13;c.stroke();
+}else{c.closePath();c.fill()}
+}
+return c.getImageData(0,0,400,400).data;
+}
+
+function inside(x,y){
+const a=Math.floor((x+1)*199.5);
+const b=Math.floor((y+1)*199.5);
+return a>=0&&a<400&&b>=0&&b<400&&
+currentMask[(b*400+a)*4+3]>100;
+}
+
+function formula(){
+const n=$('petals').value;
+const f={
+heart:'x = 16 sin³(t)\ny = 13 cos(t) − 5 cos(2t) − 2 cos(3t) − cos(4t)\n\n(x² + y² − 1)³ − x²y³ = 0',
+flower:`r = 0.65 + 0.3 cos(${n}t)`,
+sakura:'r = 0.72 + 0.22 cos(5t) − 0.07 cos(10t)',
+rose:`r = cos(${n}t)`,
+butterfly:'r = e^(sin t) − 2 cos(4t) + sin⁵((2t − π)/24)',
+star:'r = 0.7 + 0.28 cos(5t)',
+diamond:'|x| + |y| = 1',
+circle:'x² + y² = 1',
+ring:'r₁ ≤ √(x²+y²) ≤ r₂',
+moon:'円領域 A − 円領域 B',
+spiral:'r = t / 8π',
+infinity:'x = cos(t), y = 0.6 sin(2t)',
+clover:'r = 0.65 + 0.3 cos(4t)',
+mandala:`r = 0.65 + 0.2 cos(${n}t) + 0.1 sin(${2*n}t)`,
+lace:'r = 0.75 + 0.12 sin(18t) + 0.08 cos(36t)'
+};
+return f[$('shape').value]||
+'文字・画像のマスクによる描画\nM(x,y) = 1 : 描画領域\nM(x,y) = 0 : 背景';
+}
+
+function characters(){
+const m=$('message').value||'LOVE';
+const bytes=new TextEncoder().encode(m);
+const morse={
+A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',
+F:'..-.',G:'--.',H:'....',I:'..',J:'.---',
+K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',
+P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',
+U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',
+0:'-----',1:'.----',2:'..---',3:'...--',
+4:'....-',5:'.....',6:'-....',7:'--...',
+8:'---..',9:'----.'
+};
+switch($('mode').value){
+case 'code':return 'const love = Infinity; ';
+case 'formula':return 'π+∞=√∑∫x²y³ ';
+case 'ascii':return '@#*+=:.';
+case 'binary':return Array.from(bytes,b=>b.toString(2).padStart(8,'0')).join(' ');
+case 'hex':return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join(' ');
+case 'unicode':return '♡✧❀∞⋆☾';
+case 'morse':return Array.from(m.toUpperCase(),c=>morse[c]||(c===' '?'/':'?')).join(' ');
+case 'message':return m.replace(/\n/g,' ');
+default:return '♡';
+}
+}
+
+function paintColor(x,w){
+const effect=$('effect').value;
+if(effect==='rainbow')return `hsl(${x/w*360},75%,60%)`;
+if(effect==='gradient'){
+const g=ctx.createLinearGradient(0,0,w,canvas.height);
+g.addColorStop(0,$('fg').value);
+g.addColorStop(1,'#9b87e8');
+return g;
+}
+return $('fg').value;
+}
+
+function generate(showGuide=true){
+const w=Math.max(100,Math.min(4096,Number($('width').value)||1080));
+const h=Math.max(100,Math.min(4096,Number($('height').value)||1080));
+
+canvas.width=w;canvas.height=h;
+paths=[];marks=[];
+ctx.clearRect(0,0,w,h);
+
+if(!$('transparent').checked){
+ctx.fillStyle=$('bg').value;
+ctx.fillRect(0,0,w,h);
+}
+
+const s=$('shape').value;
+const mode=$('mode').value;
+currentMask=makeMask(s);
+
+const density=Number($('density').value);
+const rows=Math.round(density*.5);
+const chars=Array.from(characters());
+let k=0;
+
+art=Array.from({length:rows},(_,i)=>
+Array.from({length:density},(_,j)=>{
+const x=j/(density-1)*2-1;
+const y=i/(rows-1)*2-1;
+return inside(x,y)?chars[k++%chars.length]:' ';
+}).join('').trimEnd()
+).join('\n');
+
+$('output').textContent=art;
+$('equation').textContent=formula();
+$('dimensions').textContent=`${w} × ${h} px`;
+
+let cx=w/2;
+if($('position').value==='left')cx=w*.25;
+if($('position').value==='right')cx=w*.75;
+
+const R=Math.min(w,h)*Number($('scale').value)/200;
+const cy=h/2;
+const angle=Number($('rotation').value)*Math.PI/180;
+const layers=Number($('layers').value);
+
+let centers=[[cx,cy]];
+if($('repeat').checked){
+centers=[];
+const step=R*2.1;
+for(let y=step/2;y<h+R;y+=step)
+for(let x=step/2;x<w+R;x+=step)
+centers.push([x,y]);
+}
+
+for(const [X,Y] of centers){
+ctx.save();
+ctx.translate(X,Y);
+ctx.rotate(angle);
+ctx.fillStyle=paintColor(X,w);
+ctx.strokeStyle=paintColor(X,w);
+ctx.lineWidth=Number($('stroke').value)*Math.min(w,h)/600;
+
+if($('effect').value==='neon'){
+ctx.shadowColor=$('fg').value;
+ctx.shadowBlur=15;
+}
+
+const isCurve=mode==='math'&&
+!symbols[s]&&!['custom','image','moon','ring'].includes(s);
+
+if(isCurve){
+const pts=curve(s);
+for(let l=0;l<layers;l++){
+const a=R*(1-l*.85/layers);
+ctx.beginPath();
+pts.forEach(([x,y],i)=>{
+i?ctx.lineTo(x*a,y*a):ctx.moveTo(x*a,y*a);
+});
+ctx.stroke();
+paths.push({X,Y,angle,a,pts});
+}
+}else{
+const cell=R*2/density;
+ctx.font=`${cell*1.55}px monospace`;
+ctx.textAlign='center';
+ctx.textBaseline='middle';
+
+let index=0;
+for(let i=0;i<rows;i++){
+for(let j=0;j<density;j++){
+const x=j/(density-1)*2-1;
+const y=i/(rows-1)*2-1;
+if(!inside(x,y))continue;
+const ch=mode==='particle'?'•':chars[index++%chars.length];
+ctx.fillText(ch,x*R,y*R);
+marks.push({X,Y,angle,x:x*R,y:y*R,ch,size:cell*1.55});
+}
+}
+}
+ctx.restore();
+}
+
+if($('caption').checked){
+ctx.fillStyle=$('fg').value;
+ctx.font=`${Math.max(14,h*.045)}px serif`;
+ctx.textAlign='center';
+ctx.fillText($('message').value.replace(/\n/g,' '),w/2,h*.94,w*.9);
+}
+
+if(showGuide&&$('guide').checked){
+ctx.save();
+ctx.strokeStyle='#888';
+ctx.setLineDash([8,8]);
+ctx.strokeRect(w*.03,h*.08,w*.94,h*.84);
+ctx.beginPath();
+ctx.arc(w*.12,h*.94,h*.23,0,TAU);
+ctx.stroke();
+ctx.restore();
+}
+}
+
+function download(data,name,type){
+const url=URL.createObjectURL(new Blob([data],{type}));
+const a=document.createElement('a');
+a.href=url;a.download=name;a.click();
+setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+
+function saveImage(type){
+generate(false);
+if(type==='jpeg'&&$('transparent').checked){
+ctx.globalCompositeOperation='destination-over';
+ctx.fillStyle=$('bg').value;
+ctx.fillRect(0,0,canvas.width,canvas.height);
+ctx.globalCompositeOperation='source-over';
+}
+const a=document.createElement('a');
+a.href=canvas.toDataURL('image/'+type,.95);
+a.download=`mathematical-art-${canvas.width}x${canvas.height}.${type==='jpeg'?'jpg':'png'}`;
+a.click();
+generate();
+}
+
+async function copyText(t){
+try{
+await navigator.clipboard.writeText(t);
+status('コピーしました ♡');
+}catch{
+const a=document.createElement('textarea');
+a.value=t;document.body.append(a);a.select();
+document.execCommand('copy');a.remove();
+status('コピー操作を実行しました');
+}
+}
+
+function status(t){$('status').textContent=t}
+
+function escapeXML(s){
+return String(s).replace(/&/g,'&amp;')
+.replace(/</g,'&lt;').replace(/>/g,'&gt;')
+.replace(/"/g,'&quot;');
+}
+
+function svgData(){
+generate(false);
+const w=canvas.width,h=canvas.height;
+let out=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`;
+if(!$('transparent').checked)
+out+=`<rect width="${w}" height="${h}" fill="${$('bg').value}"/>`;
+
+for(const p of paths){
+const d=p.pts.map(([x,y],i)=>
+`${i?'L':'M'}${x*p.a},${y*p.a}`).join(' ');
+out+=`<path transform="translate(${p.X} ${p.Y}) rotate(${p.angle*180/Math.PI})" d="${d}" fill="none" stroke="${$('fg').value}" stroke-width="${Number($('stroke').value)*Math.min(w,h)/600}"/>`;
+}
+
+for(const p of marks){
+out+=`<text transform="translate(${p.X} ${p.Y}) rotate(${p.angle*180/Math.PI})" x="${p.x}" y="${p.y}" font-family="monospace" font-size="${p.size}" text-anchor="middle" dominant-baseline="central" fill="${$('fg').value}">${escapeXML(p.ch)}</text>`;
+}
+
+if($('caption').checked){
+out+=`<text x="${w/2}" y="${h*.94}" text-anchor="middle" font-size="${Math.max(14,h*.045)}" fill="${$('fg').value}">${escapeXML($('message').value)}</text>`;
+}
+
+generate();
+return out+'</svg>';
+}
+
+function saveSVG(){
+download(svgData(),'mathematical-art.svg','image/svg+xml');
+}
+
+function exportHTML(){
+download('<!DOCTYPE html><meta charset="UTF-8">'+svgData(),
+'art.html','text/html');
+}
+
+function exportCode(){
+const svg=svgData();
+download('document.body.innerHTML = '+JSON.stringify(svg)+';',
+'art.js','text/javascript');
+}
+
+async function shareImage(){
+generate(false);
+const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
+generate();
+const file=new File([blob],'mathematical-art.png',{type:'image/png'});
+if(navigator.canShare&&navigator.canShare({files:[file]})){
+try{await navigator.share({files:[file]})}catch(e){}
+}else{saveImage('png')}
+}
+
+function shareX(){
+window.open('https://twitter.com/intent/tweet?text='+
+encodeURIComponent($('message').value+'\n#MathematicalAtelier')+
+'&url='+encodeURIComponent(location.href),'_blank');
+}
+
+function randomize(){
+const keys=Object.keys(shapes).filter(x=>!['image','custom'].includes(x));
+$('shape').value=keys[Math.floor(Math.random()*keys.length)];
+$('fg').value='#'+Math.floor(Math.random()*16777216).toString(16).padStart(6,'0');
+$('layers').value=1+Math.floor(Math.random()*20);
+$('petals').value=3+Math.floor(Math.random()*12);
+generate();
+}
+
+function settings(){
+const data={};
+document.querySelectorAll('input,select,textarea').forEach(e=>{
+if(e.type!=='file')
+data[e.id]=e.type==='checkbox'?e.checked:e.value;
+});
+return data;
+}
+
+function favorite(){
+try{
+const list=JSON.parse(localStorage.getItem('atelier')||'[]');
+list.unshift({name:shapes[$('shape').value],data:settings()});
+localStorage.setItem('atelier',JSON.stringify(list.slice(0,30)));
+showFavorites();
+status('お気に入りに保存しました');
+}catch{status('保存できませんでした')}
+}
+
+function showFavorites(){
+const box=$('favorites');
+box.innerHTML='';
+const list=JSON.parse(localStorage.getItem('atelier')||'[]');
+list.forEach((item,i)=>{
+const b=document.createElement('button');
+b.textContent='♡ '+item.name+' '+(i+1);
+b.onclick=()=>{
+Object.entries(item.data).forEach(([id,v])=>{
+const e=$(id);
+if(e)e.type==='checkbox'?e.checked=v:e.value=v;
+});
+generate();
+};
+box.append(b);
+});
+}
+
+function clearFavorites(){
+if(confirm('お気に入りを削除しますか？')){
+localStorage.removeItem('atelier');
+showFavorites();
+}
+}
+
+$('size').onchange=()=>{
+if($('size').value!=='custom'){
+const [w,h]=$('size').value.split(',');
+$('width').value=w;
+$('height').value=h;
+}
+generate();
+};
+
+$('upload').onchange=e=>{
+const file=e.target.files[0];
+if(!file)return;
+const url=URL.createObjectURL(file);
+const img=new Image();
+img.onload=()=>{
+uploaded=img;
+$('shape').value='image';
+generate();
+URL.revokeObjectURL(url);
+};
+img.src=url;
+};
+
+document.querySelectorAll('input,select,textarea').forEach(e=>{
+if(!['size','upload'].includes(e.id))
+e.addEventListener('change',()=>generate());
+});
+
+generate();
+showFavorites();
+</script>
+</body>
+</html>
